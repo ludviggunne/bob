@@ -1,5 +1,11 @@
 const std = @import("std");
 const builtin = @import("builtin");
+const linux_audio_backend = @import("build_options").linux_audio_backend;
+
+const linux_audio_backend_impl = switch (linux_audio_backend) {
+    .pulse => @import("linux/pulse_capture.zig").LinuxBackend,
+    .jack => @import("linux/jack_capture.zig"),
+};
 
 /// The audio format is ieee 32-bit float.
 const AudioCapturer = @This();
@@ -7,7 +13,7 @@ const AudioCapturer = @This();
 const Config = @import("Config.zig");
 
 pub const Impl = switch (builtin.os.tag) {
-    .linux => @import("linux/capture.zig").LinuxImpl,
+    .linux => linux_audio_backend_impl,
     .windows => @import("windows/capture.zig").WindowsImpl,
     .macos => @import("mac/capture.zig").MacOSImpl,
     else => @compileError("Unsupported operating system " ++ @tagName(builtin.os.tag)),

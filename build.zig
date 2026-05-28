@@ -31,6 +31,13 @@ pub fn build(b: *std.Build) !void {
     const optimize = b.standardOptimizeOption(.{});
     const os_tag = target.result.os.tag;
 
+    // TODO: detect automatically
+    const linux_audio_backend = b.option(enum { pulse, jack }, "linux-backend", "Linux audio backend") orelse .pulse;
+    const linux_audio_backend_lib = switch (linux_audio_backend) {
+        .pulse => "pulse",
+        .jack => "jack",
+    };
+
     const exe = b.addExecutable(.{
         .name = "bob",
         .root_source_file = b.path("src/main.zig"),
@@ -38,6 +45,10 @@ pub fn build(b: *std.Build) !void {
         .optimize = optimize,
         .link_libc = true,
     });
+
+    var options = b.addOptions();
+    options.addOption(@TypeOf(linux_audio_backend), "linux_audio_backend", linux_audio_backend);
+    exe.root_module.addOptions("build_options", options);
 
     switch (os_tag) {
         .windows => {
@@ -53,7 +64,7 @@ pub fn build(b: *std.Build) !void {
         .linux => {
             exe.linkSystemLibrary("glfw");
             exe.linkSystemLibrary("GL");
-            exe.linkSystemLibrary("pulse");
+            exe.linkSystemLibrary(linux_audio_backend_lib);
         },
         .macos => {
             exe.addLibraryPath(.{ .cwd_relative = "/opt/homebrew/lib" });

@@ -20,6 +20,7 @@
             libGL
             glfw
             pulseaudio
+            jack2
           ];
         };
       }

@@ -10,6 +10,9 @@ fn enumeratorNotImplementedForPlatform(_: *AudioProducerEntry.List) !void {
 pub const enumerate = switch (os_tag) {
     .windows => @import("./windows.zig").enumerateAudioProducers,
     .macos => @import("./mac.zig").enumerateAudioProducers,
-    .linux => @import("./linux.zig").enumerateAudioProducers,
+    .linux => switch (@import("build_options").linux_audio_backend) {
+        .pulse => @import("./pulse.zig").enumerateAudioProducers,
+        .jack => @import("./jack.zig").enumerateAudioProducers,
+    },
     else => enumeratorNotImplementedForPlatform,
 };
