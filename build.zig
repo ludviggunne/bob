@@ -39,6 +39,12 @@ pub fn build(b: *std.Build) !void {
         .link_libc = true,
     });
 
+    const sample_rate = b.option(u32, "samplerate", "Hardcoded sample rate") orelse 44100;
+
+    var options = b.addOptions();
+    options.addOption(u32, "sample_rate", sample_rate);
+    exe.root_module.addOptions("build_options", options);
+
     switch (os_tag) {
         .windows => {
             exe.addLibraryPath(b.path("deps/lib/windows"));
